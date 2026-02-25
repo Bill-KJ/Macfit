@@ -4,8 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Models\Role;
 use App\Models\User;
+use App\Notifications\VerifyEmailNotification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\URL;
 use illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
@@ -18,12 +20,18 @@ class AuthController extends Controller
             'user_image'=>'nullable|image|max:255|mimes:jpeg,png,jpg'
         ]);
 
-         $role = Role::where('name', 'User')->first();
+          if($request->role_id){
+            $role_id = $request->role_id;
+         }
+         else{
+             $role = Role::where('name', 'User')->first();
+             $role_id=$role->id;
+            }
 
         $user = new User();
         $user->name = $validated['name'];
         $user->email = $validated['email'];
-        $user->role_id=$role->id;
+        $user->role_id =$role_id;
          $user->password =Hash::make($validated['password']);
  
          if($request->hasFile('user_image')){
@@ -34,6 +42,18 @@ class AuthController extends Controller
 
          try{
             $user->save();
+            $signedUrl = URL:: temporarySignedRoute(
+            'verification.verify',
+            now()->addMinutes(60),
+            [
+                'id'=>$user->id,
+                'hash'=>sha1($user->email)
+            ] );
+            $user->notify(new VerifyEmailNotification($signedUrl));
+            return response()->json([
+                'message'=>'Verification Email resent successfully'
+            ],200);
+            
             return response()->json([
                 'message'=>'User saved successfully',
                 'User'=>$user
@@ -59,7 +79,11 @@ class AuthController extends Controller
          throw ValidationException::withMessages([
          'error'=>'Invalid Credentials']);
     
-
+         if(!$user->is_active){
+            return response()->json([
+                'message'=>'Your account is not active please verify your email address.'
+            ],403);
+    }
          $token = $user->createToken("auth-token")->plainTextToken;
          return response()->json([
             'message'=>'login Successful!',

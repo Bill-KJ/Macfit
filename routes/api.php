@@ -7,6 +7,7 @@ use App\Http\Controllers\EquipmentController;
 use App\Http\Controllers\GymController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\SubscriptionController;
+use App\Http\Controllers\VerifyEmailController;
 use App\Models\subscription;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -15,6 +16,14 @@ use Illuminate\Support\Facades\Route;
     //Public Routes
 Route::post('/register',[AuthController::class,'register']);
 Route::post('/login ',[AuthController::class,'login']);
+
+  ///Email verification
+  Route::get('/email/verify/{id}/{hash}' , [VerifyEmailController::class,'verify'])
+  ->name('verification.verify')
+  ->middleware(['signed','throttle:6,1']);               
+  
+  Route::post('/email/resend',[VerifyEmailController::class,'resend'])
+   ->middleware(['throttle:6,1']);
    //Protected Routes
 Route::middleware('auth:sanctum')->group(function(){
 
