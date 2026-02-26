@@ -37,8 +37,10 @@ class AuthController extends Controller
          if($request->hasFile('user_image')){
             $filename = $request->file('user_image')->store('users','public');
          }
-         else(
-              $filename = null);
+         else{
+              $filename = null;
+            }
+            $user->user_image = $filename;
 
          try{
             $user->save();
