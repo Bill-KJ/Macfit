@@ -9,13 +9,13 @@ class SubscriptionController extends Controller
 {
     public function createSubscription(Request $request){
           $validated = $request->validate([
-            'user_id'=>'integer|exists:users, id',
+            'user_id'=>'integer|exists:user, id',
             'bundles_id'=>'integer|exists:bundles, id',
           ]);
 
          $subscription = new subscription();
-         $subscription->name =$validated['name'];
-        $subscription->description =$validated[('description')];
+         $subscription->user_id =$validated['user_id'];
+        $subscription->bundles_id =$validated['bundles_id'];
 
         try{
             $subscription->save();
@@ -57,14 +57,14 @@ class SubscriptionController extends Controller
 
      public function updateSubscription(Request $request,$id){
      $validated = $request->validate([
-            'name'=>'required|string',
-            'description'=>'nullable|string|max:1000',
+            'user_id'=>'integer|exists:user,id',
+            'bundles_id'=>'integer|exists:bundles,id',
      ]);
                try{
             $existingSubscription = Subscription::findOrFail($id);
             
-             $existingSubscription ->name =$validated["name"];
-             $existingSubscription->description =$validated['description'];
+             $existingSubscription ->user_id =$validated["user_id"];
+             $existingSubscription->bundles_id =$validated['bundles_id'];
              $existingSubscription->save();
              return response()->json($existingSubscription);
              }
@@ -90,4 +90,14 @@ class SubscriptionController extends Controller
             'error'=>"failed to fetch the subscription.",
             'message'=> $exception->getMessage()
         ]);}
+
+        public function getUserCharges(){
+            $userId = auth()->user->id;
+
+            $userCharges=Subscription::where('user_id',$userId)
+                                            ->join('bundles','subscriptions.bundles_id','=','bundles.id')
+                                              ->select('sum(value)')->first();
+            return response()->json($userCharges);
+
+        }
 }

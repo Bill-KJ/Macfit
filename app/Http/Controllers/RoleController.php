@@ -43,9 +43,7 @@ class RoleController extends Controller
     public function readRole($id){
         $role=Role::findorfail($id);
         try{
-                        $role =Role::findOrFail($id);
-                        
-
+            $role =Role::findOrFail($id);
                     }
        catch(\Exception $exception){
             return response([

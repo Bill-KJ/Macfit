@@ -12,6 +12,7 @@ class BundleController extends Controller
             'name'=>'required|string',
             'start_time'=>'required|required',
             'duration'=>'required|required',
+            'value'=>'required|number',
             'description'=>'nullable|string|max:1000',
             'category_id'=>'integer|exists:categories,id'
           ]);
@@ -22,6 +23,8 @@ class BundleController extends Controller
        $bundle->duration =$validated['duration'];
         $bundle->description =$validated[('description')];
         $bundle->category_id=$validated[('category_id')];
+            $bundle->value=$validated[('value')];
+
 
         try{
             $bundle->save();
@@ -78,10 +81,11 @@ class BundleController extends Controller
                try{
              $bundle = Bundle::findOrFail($id);
          $bundle->name =$validated['name'];
-       $bundle->start_time =$validated['start_time'];
-       $bundle->duration =$validated['duration'];
-        $bundle->description =$validated[('description')];
-        $bundle->category_id=$validated[('category_id')];
+         $bundle->start_time =$validated['start_time'];
+         $bundle->duration =$validated['duration'];
+         $bundle->value=$validated[('value')];
+         $bundle->description =$validated[('description')];
+         $bundle->category_id=$validated[('category_id')];
              $bundle->save();
              return response()->json($bundle);
              }

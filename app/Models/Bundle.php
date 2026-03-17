@@ -10,6 +10,7 @@ class Bundle extends Model
         'name',
         'start_time',
         'duration',
+        'value',
         'description',
         'category_id'
     ];

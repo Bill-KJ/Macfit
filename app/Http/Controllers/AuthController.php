@@ -2,11 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\OtpMail;
 use App\Models\Role;
 use App\Models\User;
+use App\Models\UserOtp;
 use App\Notifications\VerifyEmailNotification;
+use Illuminate\Auth\AuthenticationException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\URL;
 use illuminate\Validation\ValidationException;
 
@@ -16,23 +20,33 @@ class AuthController extends Controller
         $validated=$request->validate([
             'name'=>'required|string|max:40',
             'email'=>'required|email|unique:users,email',
-            'password'=>'required|string|min:4|max:15|confirmed',
-            'user_image'=>'nullable|image|max:255|mimes:jpeg,png,jpg'
+            'password'=>'required|string|min:4|max:15',
+            'user_image'=>'nullable|image|max:255|mimes:jpeg,png,jpg',
+            'role_id'=>'required|integer',
+            'phoneNumber'=>'nullable|string',
+            'gender'=>'nullable|string',
+            'dob'=>'nullable|string',
+            'gymLocation'=>'nullable|string'
         ]);
 
-          if($request->role_id){
-            $role_id = $request->role_id;
-         }
-         else{
-             $role = Role::where('name', 'User')->first();
-             $role_id=$role->id;
-            }
+        //   if($request->role_id){
+        //     $role_id = $request->role_id;
+        //  }
+        //  else{
+        //      $role = Role::where('name', 'User')->first();
+        //      $role_id=$role->id;
+        //     }
 
         $user = new User();
         $user->name = $validated['name'];
         $user->email = $validated['email'];
-        $user->role_id =$role_id;
-         $user->password =Hash::make($validated['password']);
+        $user->role_id =$validated['role_id'];
+        $user->password =Hash::make($validated['password']);
+        $user->phoneNumber=$validated['phoneNumber'];
+        $user->gender=$validated['gender'];
+        $user->dob=$validated['dob'];
+        $user->gymLocations=$validated['gymLocation'];
+         $user->is_active=true; //to delete later
  
          if($request->hasFile('user_image')){
             $filename = $request->file('user_image')->store('users','public');
@@ -44,22 +58,25 @@ class AuthController extends Controller
 
          try{
             $user->save();
-            $signedUrl = URL:: temporarySignedRoute(
-            'verification.verify',
-            now()->addMinutes(60),
-            [
-                'id'=>$user->id,
-                'hash'=>sha1($user->email)
-            ] );
-            $user->notify(new VerifyEmailNotification($signedUrl));
-            return response()->json([
-                'message'=>'Verification Email resent successfully'
-            ],200);
-            
-            return response()->json([
-                'message'=>'User saved successfully',
-                'User'=>$user
-            ],200);
+           // $signedUrl = URL:: temporarySignedRoute(
+          // 'verification.verify',
+           // now()->addMinutes(60),
+          //  [
+           //     'id'=>$user->id,
+          //      'hash'=>sha1($user->email)
+            //]
+            // );
+           // $user->notify(new VerifyEmailNotification($signedUrl));
+
+            //return response()->json([
+           //     'message'=>'Verification Email resent successfully'
+           // ],200);
+           $token = $user-> createToken('auth-token')->plainTextToken;
+        return response()->json([
+            'message'=>'registration successful!',
+            'user'=>$user,
+            'token'=>$token,
+        ],200);
         }
         catch(\Exception $exception){
             return response()->json([
@@ -79,24 +96,44 @@ class AuthController extends Controller
 
         if(!$user|| !Hash ::check($validated['password'], $user->password))
          throw ValidationException::withMessages([
-         'error'=>'Invalid Credentials']);
+         'error'=>'Invalid Credentials'], );
+
+         
     
          if(!$user->is_active){
             return response()->json([
                 'message'=>'Your account is not active please verify your email address.'
             ],403);
     }
-         $token = $user->createToken("auth-token")->plainTextToken;
-         return response()->json([
-            'message'=>'login Successful!',
-            'token'=>$token,
-            'user'=>$user,
-            'abilities'=>$user->abilities(),
-         ],201);
-}
+       // $otp = rand(100000,999999);
+       // $expiresat = now()->addMinute();
 
+       // UserOtp::updateOrCreate([
+         //   'user_id'=> $user->id,
+           // 'otp'=>$otp,
+            //'expires_at'=>$expiresat
+        //]);
+
+        //Mail::to($user->email)->send(new OtpMail($otp));
+
+         //return response()->json([
+           // 'message'=>'OTP Sent to your email.Please verify to complete login',
+        // ],201);
+
+        $token = $user-> createToken('auth-token')->plainTextToken;
+        return response()->json([
+            'message'=>'registration successful!',
+            'user'=>$user,
+            'token'=>$token,
+        ],200);
+    }
      public function logout(Request $request){
         $request->user()->currentAccessToken()->delete();
         return response()->json('Logout Successful');
     }
+
+    public function userInfo(){
+        return"me";
+    }
 }
+

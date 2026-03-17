@@ -7,6 +7,7 @@ use App\Http\Controllers\EquipmentController;
 use App\Http\Controllers\GymController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\SubscriptionController;
+use App\Http\Controllers\UserOtpController;
 use App\Http\Controllers\VerifyEmailController;
 use App\Models\subscription;
 use Illuminate\Http\Request;
@@ -16,6 +17,8 @@ use Illuminate\Support\Facades\Route;
     //Public Routes
 Route::post('/register',[AuthController::class,'register']);
 Route::post('/login ',[AuthController::class,'login']);
+ Route::get('/getRoles' , [RoleController::class, 'readAllRoles']);
+Route::post('/verify-otp',[UserOtpController::class,'verifyOtp']);
 
   ///Email verification
   Route::get('/email/verify/{id}/{hash}' , [VerifyEmailController::class,'verify'])
@@ -27,10 +30,11 @@ Route::post('/login ',[AuthController::class,'login']);
    //Protected Routes
 Route::middleware('auth:sanctum')->group(function(){
 
+     route::get('userInfo',[AuthController::class,'userInfo']);
+
     route::post('/logout',[AuthController::class,'logout']);
 
         Route::post('/saveRole' , [RoleController::class, 'createRole']);
-        Route::get('/getRoles' , [RoleController::class, 'readAllRoles']);
         Route::get('/getRole/{id}' , [RoleController::class, 'readRole']);
         Route::post('/updateRole/{id}' , [RoleController::class, 'updateRole']);
         Route::delete('/deleteRole/{id}' , [RoleController::class, 'deleteRole']);
