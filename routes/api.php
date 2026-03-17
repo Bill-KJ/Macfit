@@ -9,6 +9,7 @@ use App\Http\Controllers\RoleController;
 use App\Http\Controllers\SubscriptionController;
 use App\Http\Controllers\UserOtpController;
 use App\Http\Controllers\VerifyEmailController;
+use App\Http\Controllers\UserController;
 use App\Models\subscription;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -73,6 +74,8 @@ Route::middleware('auth:sanctum')->group(function(){
         Route::get('/getEquipment/{id}' , [EquipmentController::class, 'readEquipment']);
         Route::post('/updateEquipment/{id}' , [EquipmentController::class, 'updateEquipment']);
         Route::delete('/deleteEquipment/{id}' , [EquipmentController::class, 'deleteEquipment']); 
+
+        Route::resource('users',UserController::class);
 
         
 });

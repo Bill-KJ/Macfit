@@ -16,10 +16,12 @@ class EquipmentController extends Controller
              'status'=>'required|string'
           ]);
 
-         $equipment = new equipment();
-         $equipment->name =$validated['name'];
-        $equipment->description =$validated[('description')];
-
+          $equipment = new Equipment();
+        $equipment->name = $validated['name'];
+        $equipment->usage = $validated['usage'];
+        $equipment->model_no = $validated['model_no'];
+        $equipment->value = $validated['value'];
+        $equipment->status = $validated['status'];
         try{
             $equipment->save();
             return response()->json($equipment);

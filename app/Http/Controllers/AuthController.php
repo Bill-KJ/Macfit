@@ -45,7 +45,7 @@ class AuthController extends Controller
         $user->phoneNumber=$validated['phoneNumber'];
         $user->gender=$validated['gender'];
         $user->dob=$validated['dob'];
-        $user->gymLocations=$validated['gymLocation'];
+        $user->gymLocation=$validated['gymLocation'];
          $user->is_active=true; //to delete later
  
          if($request->hasFile('user_image')){
@@ -94,10 +94,10 @@ class AuthController extends Controller
 
         $user = User::where('email',$validated['email'])->first();
 
-        if(!$user|| !Hash ::check($validated['password'], $user->password))
-         throw ValidationException::withMessages([
-         'error'=>'Invalid Credentials'], );
-
+        if(!$user|| !Hash ::check($validated['password'], $user->password)){
+            return response()->json([
+            'error'=>'Invalid Credentials'] );
+        }
          
     
          if(!$user->is_active){
